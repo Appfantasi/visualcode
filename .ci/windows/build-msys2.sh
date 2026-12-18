@@ -21,7 +21,10 @@ cp "$interception_dir/README.md" 3rdparty/interception/Interception-README.md
 cp "$interception_dir/licenses/non-commercial-usage/LGPL 3.0.txt" \
 	3rdparty/interception/Interception-LGPL-3.0.txt
 
-cmake -S . -B "$build_dir" -G Ninja \
+lupdate -version
+lrelease -version
+
+cmake -S . -B "$build_dir" -G "MSYS Makefiles" \
 	-DCMAKE_BUILD_TYPE=Release \
 	-DCMAKE_SYSTEM_PROCESSOR=x86_64 \
 	-DMINGW_PREFIX="$MINGW_PREFIX" \
