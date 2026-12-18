@@ -1,9 +1,6 @@
 name: Windows installer
 
 on:
-  push:
-    branches:
-      - chat-system
   workflow_dispatch:
 
 jobs:

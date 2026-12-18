@@ -4,12 +4,62 @@ set(DLLDIR "${MINGW_PREFIX}/bin")
 set(DLLDIR_LIB "${MINGW_PREFIX}/lib")
 string(REGEX MATCH "^[^.]+" GCC_VERSION_MAJOR ${CMAKE_CXX_COMPILER_VERSION})
 set(DLLDIR_GCC "/usr/lib/gcc/${MINGW_TARGET}/${GCC_VERSION_MAJOR}-posix")
+set(QT_PLUGIN_DIR "${MINGW_PREFIX}/plugins")
+set(QCA_CRYPTO_PLUGIN "${DLLDIR_LIB}/qca-qt6/crypto/libqca-ossl.dll")
+set(JPEG_DLL "libjpeg-62.dll")
+
+if("$ENV{MSYSTEM}" STREQUAL "UCRT64")
+	set(DLLDIR_LIB "${MINGW_PREFIX}/bin")
+	set(DLLDIR_GCC "${MINGW_PREFIX}/bin")
+	set(QT_PLUGIN_DIR "${MINGW_PREFIX}/share/qt6/plugins")
+	set(QCA_CRYPTO_PLUGIN "${QT_PLUGIN_DIR}/crypto/libqca-ossl.dll")
+	set(JPEG_DLL "libjpeg-8.dll")
+endif()
+
 if(VEYON_BUILD_WIN64)
 	set(DLL_GCC "libgcc_s_seh-1.dll")
 	set(DLL_DDENGINE "ddengine64.dll")
 else()
 	set(DLL_GCC "libgcc_s_dw2-1.dll")
 	set(DLL_DDENGINE "ddengine.dll")
+endif()
+
+function(find_installer_file output_var)
+	foreach(candidate IN LISTS ARGN)
+		if(EXISTS "${candidate}")
+			set(${output_var} "${candidate}" PARENT_SCOPE)
+			return()
+		endif()
+	endforeach()
+	message(FATAL_ERROR "Could not find installer dependency ${output_var}; checked: ${ARGN}")
+endfunction()
+
+find_installer_file(DLL_JPEG "${DLLDIR}/${JPEG_DLL}" "${DLLDIR}/libjpeg-62.dll")
+find_installer_file(DLL_PNG "${DLLDIR}/libpng16-16.dll")
+find_installer_file(DLL_QCA "${DLLDIR}/libqca-qt6.dll")
+find_installer_file(DLL_SASL "${DLLDIR}/libsasl2-3.dll")
+find_installer_file(DLL_LDAP "${DLLDIR}/libldap.dll" "${DLLDIR}/libldap-2.dll")
+find_installer_file(DLL_LBER "${DLLDIR}/liblber.dll" "${DLLDIR}/liblber-2.dll")
+find_installer_file(DLL_INTERCEPTION "${DLLDIR}/interception.dll")
+find_installer_file(DLL_LZO "${DLLDIR}/liblzo2-2.dll")
+find_installer_file(DLL_ZLIB "${DLLDIR_LIB}/zlib1.dll" "${DLLDIR}/zlib1.dll")
+find_installer_file(DLL_WINPTHREAD "${DLLDIR_LIB}/libwinpthread-1.dll" "${DLLDIR}/libwinpthread-1.dll")
+find_installer_file(DLL_STDCXX "${DLLDIR_GCC}/libstdc++-6.dll" "${DLLDIR}/libstdc++-6.dll")
+find_installer_file(DLL_SSP "${DLLDIR_GCC}/libssp-0.dll" "${DLLDIR}/libssp-0.dll")
+find_installer_file(DLL_GCC_RUNTIME "${DLLDIR_GCC}/${DLL_GCC}" "${DLLDIR}/${DLL_GCC}")
+find_installer_file(QCA_PLUGIN "${QCA_CRYPTO_PLUGIN}")
+find_installer_file(QT_IMAGE_PLUGIN "${QT_PLUGIN_DIR}/imageformats/qjpeg.dll")
+find_installer_file(QT_PLATFORM_PLUGIN "${QT_PLUGIN_DIR}/platforms/qwindows.dll")
+find_installer_file(QT_TLS_PLUGIN "${QT_PLUGIN_DIR}/tls/qopensslbackend.dll")
+
+file(GLOB OPENSSL_DLLS "${DLLDIR}/libcrypto-3*.dll" "${DLLDIR}/libssl-3*.dll")
+if(NOT OPENSSL_DLLS)
+	message(FATAL_ERROR "Could not find the OpenSSL runtime DLLs in ${DLLDIR}")
+endif()
+
+file(GLOB QT_STYLE_PLUGINS "${QT_PLUGIN_DIR}/styles/*.dll")
+if(QT_STYLE_PLUGINS)
+	set(QT_STYLE_INSTALL_COMMANDS COMMAND cp ${QT_STYLE_PLUGINS} ${WINDOWS_INSTALL_FILES}/styles)
 endif()
 
 if(WITH_BUNDLED_LIBVNC)
@@ -38,22 +88,18 @@ add_custom_target(windows-binaries
 	COMMAND mv ${WINDOWS_INSTALL_FILES}/plugins/vnchooks.dll ${WINDOWS_INSTALL_FILES}
 	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/translations
 	COMMAND cp translations/*qm ${WINDOWS_INSTALL_FILES}/translations/
-	COMMAND cp ${DLLDIR}/libjpeg-62.dll ${WINDOWS_INSTALL_FILES}
-	COMMAND cp ${DLLDIR}/libpng16-16.dll ${WINDOWS_INSTALL_FILES}
-	COMMAND cp ${DLLDIR}/libcrypto-3*.dll ${DLLDIR}/libssl-3*.dll ${WINDOWS_INSTALL_FILES}
-	COMMAND cp ${DLLDIR}/libqca-qt6.dll ${WINDOWS_INSTALL_FILES}
-	COMMAND cp ${DLLDIR}/libsasl2-3.dll ${WINDOWS_INSTALL_FILES}
-	COMMAND cp ${DLLDIR}/libldap.dll ${DLLDIR}/liblber.dll ${WINDOWS_INSTALL_FILES}
-	COMMAND cp ${DLLDIR}/interception.dll ${WINDOWS_INSTALL_FILES}
-	COMMAND cp ${DLLDIR}/liblzo2-2.dll ${WINDOWS_INSTALL_FILES}
+	COMMAND cp ${DLL_JPEG} ${DLL_PNG} ${WINDOWS_INSTALL_FILES}
+	COMMAND cp ${OPENSSL_DLLS} ${WINDOWS_INSTALL_FILES}
+	COMMAND cp ${DLL_QCA} ${WINDOWS_INSTALL_FILES}
+	COMMAND cp ${DLL_SASL} ${WINDOWS_INSTALL_FILES}
+	COMMAND cp ${DLL_LDAP} ${DLL_LBER} ${WINDOWS_INSTALL_FILES}
+	COMMAND cp ${DLL_INTERCEPTION} ${WINDOWS_INSTALL_FILES}
+	COMMAND cp ${DLL_LZO} ${WINDOWS_INSTALL_FILES}
 	${LIBVNC_INSTALL_COMMANDS}
-	COMMAND cp ${DLLDIR_LIB}/zlib1.dll ${WINDOWS_INSTALL_FILES}
-	COMMAND cp ${DLLDIR_LIB}/libwinpthread-1.dll ${WINDOWS_INSTALL_FILES}
-	COMMAND cp ${DLLDIR_GCC}/libstdc++-6.dll ${WINDOWS_INSTALL_FILES}
-	COMMAND cp ${DLLDIR_GCC}/libssp-0.dll ${WINDOWS_INSTALL_FILES}
-	COMMAND cp ${DLLDIR_GCC}/${DLL_GCC} ${WINDOWS_INSTALL_FILES}
+	COMMAND cp ${DLL_ZLIB} ${DLL_WINPTHREAD} ${WINDOWS_INSTALL_FILES}
+	COMMAND cp ${DLL_STDCXX} ${DLL_SSP} ${DLL_GCC_RUNTIME} ${WINDOWS_INSTALL_FILES}
 	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/crypto
-	COMMAND cp ${DLLDIR_LIB}/qca-qt6/crypto/libqca-ossl.dll ${WINDOWS_INSTALL_FILES}/crypto
+	COMMAND cp ${QCA_PLUGIN} ${WINDOWS_INSTALL_FILES}/crypto
 	COMMAND cp ${DLLDIR}/Qt6Core.dll
 				${DLLDIR}/Qt6Core5Compat.dll
 				${DLLDIR}/Qt6Gui.dll
@@ -64,13 +110,13 @@ add_custom_target(windows-binaries
 				${DLLDIR}/Qt6WebSockets.dll
 			${WINDOWS_INSTALL_FILES}
 	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/imageformats
-	COMMAND cp ${MINGW_PREFIX}/plugins/imageformats/qjpeg.dll ${WINDOWS_INSTALL_FILES}/imageformats
+	COMMAND cp ${QT_IMAGE_PLUGIN} ${WINDOWS_INSTALL_FILES}/imageformats
 	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/platforms
-	COMMAND cp ${MINGW_PREFIX}/plugins/platforms/qwindows.dll ${WINDOWS_INSTALL_FILES}/platforms
+	COMMAND cp ${QT_PLATFORM_PLUGIN} ${WINDOWS_INSTALL_FILES}/platforms
 	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/styles
-	COMMAND cp ${MINGW_PREFIX}/plugins/styles/*.dll ${WINDOWS_INSTALL_FILES}/styles
+	${QT_STYLE_INSTALL_COMMANDS}
 	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/tls
-	COMMAND cp ${MINGW_PREFIX}/plugins/tls/qopensslbackend.dll ${WINDOWS_INSTALL_FILES}/tls
+	COMMAND cp ${QT_TLS_PLUGIN} ${WINDOWS_INSTALL_FILES}/tls
 	COMMAND ${MINGW_TOOL_PREFIX}strip ${WINDOWS_INSTALL_FILES}/*.dll ${WINDOWS_INSTALL_FILES}/*.exe ${WINDOWS_INSTALL_FILES}/plugins/*.dll ${WINDOWS_INSTALL_FILES}/platforms/*.dll ${WINDOWS_INSTALL_FILES}/styles/*.dll ${WINDOWS_INSTALL_FILES}/crypto/*.dll
 	COMMAND cp ${CMAKE_SOURCE_DIR}/COPYING ${WINDOWS_INSTALL_FILES}
 	COMMAND cp ${CMAKE_SOURCE_DIR}/COPYING ${WINDOWS_INSTALL_FILES}/LICENSE.TXT
