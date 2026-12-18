@@ -56,7 +56,7 @@ file(GLOB GCC_SSP_DLLS
 	"${MINGW_PREFIX}/lib/gcc/*/*/*/libssp-0.dll")
 if(GCC_SSP_DLLS)
 	list(GET GCC_SSP_DLLS 0 DLL_SSP)
-else()
+elseif(NOT "$ENV{MSYSTEM}" STREQUAL "UCRT64")
 	find_installer_file(DLL_SSP "${DLLDIR_GCC}/libssp-0.dll" "${DLLDIR}/libssp-0.dll")
 endif()
 
