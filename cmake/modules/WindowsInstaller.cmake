@@ -45,12 +45,20 @@ find_installer_file(DLL_LZO "${DLLDIR}/liblzo2-2.dll")
 find_installer_file(DLL_ZLIB "${DLLDIR_LIB}/zlib1.dll" "${DLLDIR}/zlib1.dll")
 find_installer_file(DLL_WINPTHREAD "${DLLDIR_LIB}/libwinpthread-1.dll" "${DLLDIR}/libwinpthread-1.dll")
 find_installer_file(DLL_STDCXX "${DLLDIR_GCC}/libstdc++-6.dll" "${DLLDIR}/libstdc++-6.dll")
-find_installer_file(DLL_SSP "${DLLDIR_GCC}/libssp-0.dll" "${DLLDIR}/libssp-0.dll")
 find_installer_file(DLL_GCC_RUNTIME "${DLLDIR_GCC}/${DLL_GCC}" "${DLLDIR}/${DLL_GCC}")
 find_installer_file(QCA_PLUGIN "${QCA_CRYPTO_PLUGIN}")
 find_installer_file(QT_IMAGE_PLUGIN "${QT_PLUGIN_DIR}/imageformats/qjpeg.dll")
 find_installer_file(QT_PLATFORM_PLUGIN "${QT_PLUGIN_DIR}/platforms/qwindows.dll")
 find_installer_file(QT_TLS_PLUGIN "${QT_PLUGIN_DIR}/tls/qopensslbackend.dll")
+
+file(GLOB GCC_SSP_DLLS
+	"${MINGW_PREFIX}/lib/gcc/*/*/libssp-0.dll"
+	"${MINGW_PREFIX}/lib/gcc/*/*/*/libssp-0.dll")
+if(GCC_SSP_DLLS)
+	list(GET GCC_SSP_DLLS 0 DLL_SSP)
+else()
+	find_installer_file(DLL_SSP "${DLLDIR_GCC}/libssp-0.dll" "${DLLDIR}/libssp-0.dll")
+endif()
 
 file(GLOB OPENSSL_DLLS "${DLLDIR}/libcrypto-3*.dll" "${DLLDIR}/libssl-3*.dll")
 if(NOT OPENSSL_DLLS)
@@ -60,6 +68,9 @@ endif()
 file(GLOB QT_STYLE_PLUGINS "${QT_PLUGIN_DIR}/styles/*.dll")
 if(QT_STYLE_PLUGINS)
 	set(QT_STYLE_INSTALL_COMMANDS COMMAND cp ${QT_STYLE_PLUGINS} ${WINDOWS_INSTALL_FILES}/styles)
+endif()
+if(DLL_SSP)
+	set(DLL_SSP_INSTALL_COMMAND COMMAND cp ${DLL_SSP} ${WINDOWS_INSTALL_FILES})
 endif()
 
 if(WITH_BUNDLED_LIBVNC)
@@ -97,7 +108,8 @@ add_custom_target(windows-binaries
 	COMMAND cp ${DLL_LZO} ${WINDOWS_INSTALL_FILES}
 	${LIBVNC_INSTALL_COMMANDS}
 	COMMAND cp ${DLL_ZLIB} ${DLL_WINPTHREAD} ${WINDOWS_INSTALL_FILES}
-	COMMAND cp ${DLL_STDCXX} ${DLL_SSP} ${DLL_GCC_RUNTIME} ${WINDOWS_INSTALL_FILES}
+	COMMAND cp ${DLL_STDCXX} ${DLL_GCC_RUNTIME} ${WINDOWS_INSTALL_FILES}
+	${DLL_SSP_INSTALL_COMMAND}
 	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/crypto
 	COMMAND cp ${QCA_PLUGIN} ${WINDOWS_INSTALL_FILES}/crypto
 	COMMAND cp ${DLLDIR}/Qt6Core.dll
