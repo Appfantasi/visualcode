@@ -60,7 +60,7 @@ elseif(NOT "$ENV{MSYSTEM}" STREQUAL "UCRT64")
 	find_installer_file(DLL_SSP "${DLLDIR_GCC}/libssp-0.dll" "${DLLDIR}/libssp-0.dll")
 endif()
 
-file(GLOB OPENSSL_DLLS "${DLLDIR}/libcrypto-3*.dll" "${DLLDIR}/libssl-3*.dll")
+file(GLOB OPENSSL_DLLS "${DLLDIR}/libcrypto-*.dll" "${DLLDIR}/libssl-*.dll")
 if(NOT OPENSSL_DLLS)
 	message(FATAL_ERROR "Could not find the OpenSSL runtime DLLs in ${DLLDIR}")
 endif()
