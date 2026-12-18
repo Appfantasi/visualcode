@@ -260,7 +260,7 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 		core/FeatureMessageRedactionTest.cpp
 	)
 
-	add_dependencies(FeatureMessageRedactionTest linux-platform usersessioncontrol demo remoteaccess filetransfer)
+	add_dependencies(FeatureMessageRedactionTest linux-platform usersessioncontrol demo remoteaccess filetransfer textmessage)
 
 	target_link_libraries(FeatureMessageRedactionTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test

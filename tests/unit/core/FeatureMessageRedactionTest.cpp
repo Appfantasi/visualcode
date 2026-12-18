@@ -35,6 +35,18 @@ private:
 		DemoServerPort,
 	};
 
+	enum class ChatArgument {
+		Text,
+		Icon,
+		Title,
+		ChatId,
+		MessageId,
+		Sender,
+		SenderName,
+		Recipient,
+		Recipients,
+	};
+
 	// DemoFeaturePlugin::FeatureCommand
 	enum class DemoCommand {
 		StartDemoServer,
@@ -47,6 +59,8 @@ private:
 	static constexpr auto TokenMarker = "TokenMarker-91c2";
 	static constexpr auto VncPasswordMarker = "VncPasswordMarker-5e0d";
 	static constexpr auto HostMarker = "HostMarker-c41e";
+	static constexpr auto ChatContentMarker = "ChatContentMarker-d819";
+	static constexpr auto StudentNameMarker = "StudentNameMarker-a64c";
 
 	static inline QStringList* s_logMessages = nullptr;
 
@@ -58,6 +72,7 @@ private:
 	FeatureMessage m_userLoginMessage;
 	FeatureMessage m_startDemoServerMessage;
 	FeatureMessage m_startDemoClientMessage;
+	FeatureMessage m_chatMessage;
 
 	static void captureMessage(QtMsgType type, const QMessageLogContext& context, const QString& message)
 	{
@@ -137,6 +152,11 @@ private:
 		m_startDemoClientMessage.addArgument(DemoArgument::DemoAccessToken, QByteArray(TokenMarker))
 			.addArgument(DemoArgument::DemoServerHost, QString::fromLatin1(HostMarker))
 			.addArgument(DemoArgument::DemoServerPort, 11400);
+
+		m_chatMessage = FeatureMessage{featureUid(QStringLiteral("Chat"))};
+		m_chatMessage.addArgument(ChatArgument::Text, QString::fromLatin1(ChatContentMarker))
+			.addArgument(ChatArgument::SenderName, QString::fromLatin1(StudentNameMarker))
+			.addArgument(ChatArgument::Recipient, QString::fromLatin1(HostMarker));
 	}
 
 	void verifyRedacted(const QString& output, const QStringList& secrets)
@@ -162,7 +182,8 @@ private Q_SLOTS:
 		m_core = new VeyonCore(QCoreApplication::instance(), VeyonCore::Component::CLI, QStringLiteral("RedactionTest"));
 		QVERIFY(VeyonCore::isDebugging());
 
-		for (const auto& name : {"UserLogin", "DemoServer", "FullScreenDemo", "WindowDemo", "ClipboardExchange", "DistributeFiles"})
+		for (const auto& name : {"UserLogin", "DemoServer", "FullScreenDemo", "WindowDemo", "ClipboardExchange",
+								 "DistributeFiles", "TextMessage", "Chat"})
 		{
 			QVERIFY2(featureUid(QLatin1String(name)).isNull() == false, name);
 		}
@@ -208,7 +229,12 @@ private Q_SLOTS:
 		// FileTransferPlugin::Argument::DataChunk
 		QTest::newRow("DistributeFiles") << QStringLiteral("DistributeFiles") << keysOf(2, QStringLiteral("dataChunk"));
 		QTest::newRow("FileCollect") << QStringLiteral("FileCollect") << keysOf(2, QStringLiteral("dataChunk"));
-		QTest::newRow("TextMessage") << QStringLiteral("TextMessage") << QStringList{};
+		QTest::newRow("TextMessage") << QStringLiteral("TextMessage")
+									 << keysOf(0, QStringLiteral("text")) + keysOf(2, QStringLiteral("title"));
+		QTest::newRow("Chat") << QStringLiteral("Chat")
+							  << keysOf(0, QStringLiteral("text")) + keysOf(5, QStringLiteral("sender")) +
+									 keysOf(6, QStringLiteral("senderName")) + keysOf(7, QStringLiteral("recipient")) +
+									 keysOf(8, QStringLiteral("recipients"));
 	}
 
 	void sensitiveArgumentRegistrations()
@@ -243,6 +269,15 @@ private Q_SLOTS:
 		const auto clientOutput = debugString(m_startDemoClientMessage);
 		verifyRedacted(clientOutput, {QString::fromLatin1(TokenMarker)});
 		QVERIFY2(clientOutput.contains(QLatin1String(HostMarker)), qPrintable(clientOutput));
+	}
+
+	void chatMessage_redacted()
+	{
+		const auto output = debugString(m_chatMessage);
+
+		verifyRedacted(output, {QString::fromLatin1(ChatContentMarker), QString::fromLatin1(StudentNameMarker),
+								QString::fromLatin1(HostMarker)});
+		QVERIFY2(output.contains(QLatin1String("Chat")), qPrintable(output));
 	}
 
 	void unknownFeature_keysOnly()

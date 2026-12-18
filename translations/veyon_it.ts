@@ -4706,8 +4706,120 @@ Esempio: HKEY_CURRENT_USER\Software\Example\ValueName</translation>
         <translation>Messaggio dall&apos;insegnante</translation>
     </message>
     <message>
-        <source>Send a message to a user</source>
-        <translation>Invia un messaggio ad un utente</translation>
+        <source>Send messages and chat with users</source>
+        <translation>Invia messaggi e chatta con gli utenti</translation>
+    </message>
+    <message>
+        <source>Chat</source>
+        <translation>Chat</translation>
+    </message>
+    <message>
+        <source>Open a private or group chat with selected users.</source>
+        <translation>Apri una chat privata o di gruppo con gli utenti selezionati.</translation>
+    </message>
+    <message>
+        <source>Select at least one computer to start a chat.</source>
+        <translation>Seleziona almeno un computer per avviare una chat.</translation>
+    </message>
+    <message>
+        <source>Chat with selected users</source>
+        <translation>Chat con gli utenti selezionati</translation>
+    </message>
+    <message>
+        <source>Participants: %1</source>
+        <translation>Partecipanti: %1</translation>
+    </message>
+    <message>
+        <source>Student-to-student permissions (disabled by default):</source>
+        <translation>Permessi di chat tra studenti (disabilitati per impostazione predefinita):</translation>
+    </message>
+    <message>
+        <source>Student</source>
+        <translation>Studente</translation>
+    </message>
+    <message>
+        <source>Allow chat</source>
+        <translation>Consenti chat</translation>
+    </message>
+    <message>
+        <source>All selected students</source>
+        <translation>Tutti gli studenti selezionati</translation>
+    </message>
+    <message>
+        <source>Send to:</source>
+        <translation>Invia a:</translation>
+    </message>
+    <message>
+        <source>Suspend all chats temporarily</source>
+        <translation>Sospendi temporaneamente tutte le chat</translation>
+    </message>
+    <message>
+        <source> min (0 = until resumed)</source>
+        <translation> min (0 = fino alla riattivazione)</translation>
+    </message>
+    <message>
+        <source>Set to 0 to keep chats suspended until manually resumed.</source>
+        <translation>Imposta 0 per mantenere le chat sospese fino alla riattivazione manuale.</translation>
+    </message>
+    <message>
+        <source>Duration:</source>
+        <translation>Durata:</translation>
+    </message>
+    <message>
+        <source>Type a message...</source>
+        <translation>Scrivi un messaggio...</translation>
+    </message>
+    <message>
+        <source>Send</source>
+        <translation>Invia</translation>
+    </message>
+    <message>
+        <source>Teacher</source>
+        <translation>Docente</translation>
+    </message>
+    <message>
+        <source>all selected students</source>
+        <translation>tutti gli studenti selezionati</translation>
+    </message>
+    <message>
+        <source>Teacher to %1</source>
+        <translation>Docente a %1</translation>
+    </message>
+    <message>
+        <source>All authorized students</source>
+        <translation>Tutti gli studenti autorizzati</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Stato</translation>
+    </message>
+    <message>
+        <source>Read by %1</source>
+        <translation>Letto da %1</translation>
+    </message>
+    <message>
+        <source>Delivered to %1</source>
+        <translation>Consegnato a %1</translation>
+    </message>
+    <message>
+        <source>Veyon chat</source>
+        <translation>Chat di Veyon</translation>
+    </message>
+    <message>
+        <source>To:</source>
+        <translation>A:</translation>
+    </message>
+    <message>
+        <source>You to %1 (pending)</source>
+        <translation>Tu a %1 (in attesa)</translation>
+    </message>
+    <message>
+        <source>Message delivered to the teacher.</source>
+        <translation>Messaggio consegnato al docente.</translation>
+    </message>
+    <message>
+        <source>The teacher has suspended or blocked this chat.</source>
+        <translation>Il docente ha sospeso o bloccato questa chat.</translation>
     </message>
 </context>
 <context>

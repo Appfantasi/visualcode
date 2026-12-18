@@ -4689,7 +4689,119 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Send a message to a user</source>
+        <source>Send messages and chat with users</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open a private or group chat with selected users.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select at least one computer to start a chat.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chat with selected users</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Participants: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Student-to-student permissions (disabled by default):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Student</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All selected students</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send to:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suspend all chats temporarily</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> min (0 = until resumed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set to 0 to keep chats suspended until manually resumed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Duration:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type a message...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Teacher</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>all selected students</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Teacher to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All authorized students</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Read by %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delivered to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Veyon chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You to %1 (pending)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Message delivered to the teacher.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The teacher has suspended or blocked this chat.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
