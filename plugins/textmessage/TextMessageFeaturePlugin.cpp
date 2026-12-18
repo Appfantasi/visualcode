@@ -338,13 +338,13 @@ void TextMessageFeaturePlugin::openChat(VeyonMasterInterface& master,
 		{
 			const auto fields = pendingItem.toMap();
 			const auto messageId = fields.value(QStringLiteral("id")).toString();
-			auto pendingMessage = FeatureMessage{m_chatFeature.uid(), ChatCommand::DeliverMessage}
-									  .addArgument(Argument::ChatId, chatId)
-									  .addArgument(Argument::MessageId, messageId)
-									  .addArgument(Argument::Sender, fields.value(QStringLiteral("sender")))
-									  .addArgument(Argument::Recipient, fields.value(QStringLiteral("recipient")))
-									  .addArgument(Argument::SenderName, fields.value(QStringLiteral("senderName")))
-									  .addArgument(Argument::Text, fields.value(QStringLiteral("text")));
+			FeatureMessage pendingMessage{m_chatFeature.uid(), ChatCommand::DeliverMessage};
+			pendingMessage.addArgument(Argument::ChatId, chatId)
+				.addArgument(Argument::MessageId, messageId)
+				.addArgument(Argument::Sender, fields.value(QStringLiteral("sender")))
+				.addArgument(Argument::Recipient, fields.value(QStringLiteral("recipient")))
+				.addArgument(Argument::SenderName, fields.value(QStringLiteral("senderName")))
+				.addArgument(Argument::Text, fields.value(QStringLiteral("text")));
 			session.pendingMessages[id].append(pendingMessage);
 			const auto senderId = fields.value(QStringLiteral("sender")).toString();
 			session.messageSenders.insert(chatMessageIdentity(senderId, messageId), senderId);
@@ -712,13 +712,13 @@ void TextMessageFeaturePlugin::sendChatMessage(const QString& chatId)
 								   : sessionIt->participantNames.value(recipientId, recipientId);
 	appendToChat(chatId, tr("Teacher to %1").arg(recipientName), text);
 
-	auto outgoing = FeatureMessage{m_chatFeature.uid(), ChatCommand::DeliverMessage}
-						.addArgument(Argument::ChatId, chatId)
-						.addArgument(Argument::MessageId, messageId)
-						.addArgument(Argument::Sender, QStringLiteral("teacher"))
-						.addArgument(Argument::Recipient, recipientId)
-						.addArgument(Argument::SenderName, tr("Teacher"))
-						.addArgument(Argument::Text, text);
+	FeatureMessage outgoing{m_chatFeature.uid(), ChatCommand::DeliverMessage};
+	outgoing.addArgument(Argument::ChatId, chatId)
+		.addArgument(Argument::MessageId, messageId)
+		.addArgument(Argument::Sender, QStringLiteral("teacher"))
+		.addArgument(Argument::Recipient, recipientId)
+		.addArgument(Argument::SenderName, tr("Teacher"))
+		.addArgument(Argument::Text, text);
 
 	for (const auto& participant : sessionIt->participants)
 	{
@@ -738,9 +738,8 @@ void TextMessageFeaturePlugin::updateChatPolicy()
 	for (auto sessionIt = m_chatSessions.begin(); sessionIt != m_chatSessions.end(); ++sessionIt)
 	{
 		const auto chatId = sessionIt.key();
-		const auto policy = FeatureMessage{m_chatFeature.uid(), ChatCommand::SetPolicy}
-								.addArgument(Argument::ChatId, chatId)
-								.addArgument(Argument::Paused, m_chatPaused);
+		FeatureMessage policy{m_chatFeature.uid(), ChatCommand::SetPolicy};
+		policy.addArgument(Argument::ChatId, chatId).addArgument(Argument::Paused, m_chatPaused);
 		for (const auto& participant : sessionIt->participants)
 		{
 			QVariantMap allowedRecipients;
@@ -756,7 +755,7 @@ void TextMessageFeaturePlugin::updateChatPolicy()
 					allowedRecipients.insert(peerId, sessionIt->participantNames.value(peerId, peerId));
 				}
 			}
-			auto participantPolicy = policy;
+			FeatureMessage participantPolicy(policy);
 			participantPolicy.addArgument(Argument::Recipients, allowedRecipients);
 			sendToParticipant(chatId, participantIdValue, participantPolicy);
 			auto& pending = sessionIt->pendingMessages[participantIdValue];
@@ -1376,7 +1375,7 @@ bool TextMessageFeaturePlugin::handleFeatureMessage(VeyonWorkerInterface& worker
 				sendUnreadReadReceipts(worker, chatId);
 			}
 		});
-	}
+	};
 
 	const auto command = message.command<ChatCommand>();
 	if (command == ChatCommand::OpenConversation)
