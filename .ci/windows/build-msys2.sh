@@ -27,6 +27,7 @@ lrelease -version
 cmake -S . -B "$build_dir" -G "MSYS Makefiles" \
 	-DCMAKE_BUILD_TYPE=Release \
 	-DCMAKE_SYSTEM_PROCESSOR=x86_64 \
+	-DCMAKE_CXX_FLAGS=-Wno-error=unused-but-set-variable \
 	-DMINGW_PREFIX="$MINGW_PREFIX" \
 	-DMINGW_TARGET=x86_64-w64-mingw32 \
 	-DWITH_BUNDLED_LIBVNC=ON \
